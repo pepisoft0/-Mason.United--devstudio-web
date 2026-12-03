@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mason.united - Acceso</title>
+<style>
+body { background:#0a1f44; font-family:Papyrus,"Papyrus Condensed",fantasy; color:#0a1f44; line-height:1.6; }
+h1 { text-align:center; margin-top:0; }
+p { text-align:center; }
+label { display:block; margin-top:15px; font-weight:bold; }
+input { display:block; width:100%; box-sizing:border-box; padding:10px; margin-top:5px; border:2px solid #dbe6f7; border-radius:8px; font-family:inherit; }
+input:focus { outline:none; border-color:#16336b; }
+button { display:block; width:100%; margin-top:20px; padding:12px; background:#0a1f44; color:#fff; border:none; border-radius:8px; font-family:inherit; font-size:1.1rem; cursor:pointer; }
+button:hover { background:#16336b; }
+.cambio { background:none; color:#16336b; text-decoration:underline; font-size:1rem; margin-top:12px; }
+.cambio:hover { background:none; }
+.msg { min-height:1.4em; margin-top:12px; }
+.error { color:#b3261e; } .ok { color:#1b6e3a; }
+.oculto { display:none; }
+.tarjeta { background:#fff; border:1px solid #dbe6f7; border-radius:12px; padding:20px; margin:60px auto; max-width:400px; }
+</style>
+</head>
+<body>
+<div class="tarjeta">
+  <h1>Mason.united</h1>
+  <div id="vistaAuth">
+    <form id="formLogin">
+      <label for="lCorreo">Correo electrónico</label>
+      <input type="email" id="lCorreo" required>
+      <label for="lClave">Contraseña</label>
+      <input type="password" id="lClave" required>
+      <button type="submit">Entrar</button>
+      <button type="button" class="cambio" id="irReg">¿No tienes cuenta? Regístrate</button>
+    </form>
+    <form id="formReg" class="oculto">
+      <label for="rNombre">Nombre</label>
+      <input type="text" id="rNombre" maxlength="40" required>
+      <label for="rCorreo">Correo electrónico</label>
+      <input type="email" id="rCorreo" required>
+      <label for="rClave">Contraseña (mín. 8, letras y números)</label>
+      <input type="password" id="rClave" minlength="8" required>
+      <button type="submit">Crear cuenta</button>
+      <button type="button" class="cambio" id="irLogin">Ya tengo cuenta</button>
+    </form>
+  </div>
+  <div id="vistaPanel" class="oculto">
+    <h2 style="text-align:center">Bienvenido, <span id="nombre"></span></h2>
+    <p id="correo"></p>
+    <button type="button" id="salir">Cerrar sesión</button>
+  </div>
+  <p id="msg" class="msg" role="alert"></p>
+</div>
+<script>
+const $ = s => document.querySelector(s);
+const msg = (t, tipo = 'error') => { $('#msg').textContent = t; $('#msg').className = 'msg ' + tipo; };
+async function api(url, datos) {
+  const r = await fetch(url, { method: datos ? 'POST' : 'GET', headers: { 'Content-Type': 'application/json' }, body: datos ? JSON.stringify(datos) : undefined });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || 'Error del servidor.');
+  return j;
+}
+function vista(u) {
+  $('#vistaAuth').classList.toggle('oculto', !!u);
+  $('#vistaPanel').classList.toggle('oculto', !u);
+  if (u) { $('#nombre').textContent = u.nombre; $('#correo').textContent = u.correo; }
+  msg('');
+}
+function formulario(login) {
+  $('#formLogin').classList.toggle('oculto', !login);
+  $('#formReg').classList.toggle('oculto', login);
+  msg('');
+}
+$('#irReg').onclick = () => formulario(false);
+$('#irLogin').onclick = () => formulario(true);
+$('#formLogin').onsubmit = async e => {
+  e.preventDefault();
+  try { vista(await api('/api/login', { correo: $('#lCorreo').value, clave: $('#lClave').value })); $('#formLogin').reset(); }
+  catch (err) { msg(err.message); }
+};
+$('#formReg').onsubmit = async e => {
+  e.preventDefault();
+  try {
+    await api('/api/registro', { nombre: $('#rNombre').value, correo: $('#rCorreo').value, clave: $('#rClave').value });
+    $('#lCorreo').value = $('#rCorreo').value; $('#formReg').reset(); formulario(true);
+    msg('Cuenta creada. Ya puedes entrar.', 'ok');
+  } catch (err) { msg(err.message); }
+};
+$('#salir').onclick = async () => { await api('/api/salir', {}); formulario(true); vista(null); };
+api('/api/yo').then(vista).catch(() => vista(null));
+</script>
+</body>
+</html>

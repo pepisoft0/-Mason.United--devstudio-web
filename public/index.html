@@ -33,8 +33,6 @@
   .msg { min-height:1.5em; margin:14px 0 0; text-align:center; }
   .error { color:var(--error); } .ok { color:var(--ok); }
   .oculto { display:none; }
-  .panel { text-align:center; }
-  .panel h2 { margin:6px 0; }
 </style>
 </head>
 <body>
@@ -79,21 +77,16 @@
     </form>
   </section>
 
-  <section id="vistaPanel" class="panel oculto">
-    <h2>Bienvenido, <span id="nombre"></span></h2>
-    <p>Has iniciado sesión correctamente.</p>
-    <p id="correo"></p>
-    <button type="button" id="salir">Cerrar sesión</button>
-  </section>
-
   <p id="msg" class="msg" role="alert" aria-live="polite"></p>
 </main>
 
 <script>
+  // Página a la que se va tras un login correcto (cámbiala aquí si algún día la renombras)
+  const DESTINO = '/pagina.html';
+
   const $ = s => document.querySelector(s);
   const msg = (t, tipo = 'error') => { $('#msg').textContent = t; $('#msg').className = 'msg ' + tipo; };
 
-  // Llamada al servidor (misma dirección que la página, así no hay problemas de CORS)
   async function api(url, datos) {
     const r = await fetch(url, {
       method: datos ? 'POST' : 'GET',
@@ -105,12 +98,6 @@
     return j;
   }
 
-  function vista(u) {
-    $('#vistaAuth').classList.toggle('oculto', !!u);
-    $('#vistaPanel').classList.toggle('oculto', !u);
-    if (u) { $('#nombre').textContent = u.nombre; $('#correo').textContent = u.correo; }
-    msg('');
-  }
   function formulario(login) {
     $('#formLogin').classList.toggle('oculto', !login);
     $('#formReg').classList.toggle('oculto', login);
@@ -137,17 +124,19 @@
     $('#barra').style.background = n <= 2 ? '#b3261e' : n <= 3 ? '#d98a00' : '#1b6e3a';
   });
 
-  // Login
+  // Login: si es correcto, pasa a la otra página
   $('#formLogin').onsubmit = async e => {
     e.preventDefault();
     const correo = $('#lCorreo').value.trim(), clave = $('#lClave').value;
     if (!correo || !clave) return msg('Introduce correo y contraseña.');
     $('#btnLogin').disabled = true; msg('Comprobando…', 'ok');
     try {
-      vista(await api('/api/login', { correo, clave }));
-      $('#formLogin').reset();
-    } catch (err) { msg(err.message); }
-    finally { $('#btnLogin').disabled = false; }
+      await api('/api/login', { correo, clave });
+      location.href = DESTINO;
+    } catch (err) {
+      msg(err.message);
+      $('#btnLogin').disabled = false;
+    }
   };
 
   // Registro
@@ -170,14 +159,8 @@
     finally { $('#btnReg').disabled = false; }
   };
 
-  // Logout
-  $('#salir').onclick = async () => {
-    try { await api('/api/salir', {}); } catch {}
-    formulario(true); vista(null);
-  };
-
-  // Al cargar: ¿ya hay una sesión abierta en el servidor?
-  api('/api/yo').then(vista).catch(() => vista(null));
+  // Si ya hay sesión abierta, pasa directamente a la otra página
+  api('/api/yo').then(() => { location.href = DESTINO; }).catch(() => {});
 </script>
 </body>
 </html>

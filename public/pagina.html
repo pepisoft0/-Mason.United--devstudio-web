@@ -3,9 +3,425 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Mason.united</title>
+<title>El Dos Ocultista · Tutorial</title>
+<style>
+  :root { --oro:#e8b648; --oro2:#8a6414; --texto:#fbeecb; --verde:#3fa66a; }
+  * { box-sizing:border-box; }
+  body { margin:0; min-height:100vh; color:var(--texto); font-family:Papyrus,"Papyrus Condensed",fantasy; padding:10px;
+         background:radial-gradient(ellipse at top,#4a1a80 0%,#1a0630 55%,#0d0318 100%); }
+  .top { display:flex; align-items:center; justify-content:space-between; gap:10px; max-width:880px; margin:0 auto 6px; }
+  .top img { height:46px; border-radius:50%; } .top h1 { margin:0; font-size:1.2rem; color:var(--oro); text-shadow:0 2px 0 #000; }
+  #guia { max-width:880px; margin:0 auto 6px; padding:8px 12px; background:var(--oro); color:#2b1a00; border-radius:10px; min-height:3em; border:2px solid #fff3c4; }
+  #fase { max-width:880px; margin:0 auto 6px; text-align:center; font-size:1.05rem; color:#2b1a00; background:linear-gradient(#ffd166,#d4a017);
+          border-radius:20px; padding:3px 14px; width:fit-content; border:2px solid #fff3c4; }
+  .campo { max-width:880px; margin:0 auto; }
+
+  /* ---- Héroes ---- */
+  .heroe { display:flex; align-items:center; gap:14px; padding:4px 14px; margin:2px 0; }
+  .heroe.e { flex-direction:row; } .heroe.j { flex-direction:row; }
+  .avatar { position:relative; width:84px; height:84px; border-radius:50%; border:4px solid var(--oro); font-size:2.8rem;
+            background:radial-gradient(circle,#6a2fa6,#1d0833); display:flex; align-items:center; justify-content:center; box-shadow:0 0 16px #e8b64877; }
+  .heroe.e .avatar { border-color:#d9534f; box-shadow:0 0 16px #d9534f88; }
+  .avatar img { position:absolute; inset:0; width:100%; height:100%; border-radius:50%; object-fit:cover; }
+  .vida { position:absolute; right:-12px; bottom:-8px; min-width:38px; height:38px; border-radius:50%; background:#d62f3a; color:#fff;
+          border:3px solid #fff; display:flex; align-items:center; justify-content:center; font-size:1.1rem; z-index:2; }
+  .flot { position:absolute; top:-6px; left:50%; font-size:1.6rem; color:#ff5252; text-shadow:0 2px 0 #000; opacity:0; z-index:3; pointer-events:none; }
+  .flot.go { animation:flot .9s ease-out; }
+  @keyframes flot { 0% { opacity:1; transform:translate(-50%,0); } 100% { opacity:0; transform:translate(-50%,-34px); } }
+  .golpeH .avatar { animation:sacudir .45s; }
+  @keyframes sacudir { 20% { transform:translateX(-7px); background:#a01818; } 60% { transform:translateX(7px); background:#a01818; } }
+  .hinfo b { font-size:1.15rem; display:block; text-shadow:0 2px 0 #000; }
+  .hinfo .en { color:#ffd166; font-size:1rem; }
+
+  /* ---- Tablero con césped ---- */
+  .tablero { display:grid; grid-template-columns:repeat(5,1fr); gap:3px; padding:6px; background:#4a2e12; border:4px solid #8a5a22; border-radius:14px; }
+  .carril { display:flex; flex-direction:column; border-radius:8px; overflow:visible; }
+  .casilla { height:118px; display:flex; align-items:center; justify-content:center; padding:6px; position:relative; }
+  .casilla.e { background:linear-gradient(#2b1f3a,#3a4a35); border-radius:8px 8px 0 0; }
+  .casilla.j { background:repeating-linear-gradient(90deg,#5cb04a 0 14px,#55a644 14px 28px); border-radius:0 0 8px 8px; }
+  .carril:nth-child(even) .casilla.e { background:linear-gradient(#251a33,#33422e); }
+  .carril:nth-child(even) .casilla.j { background:repeating-linear-gradient(90deg,#4c9a3a 0 14px,#459132 14px 28px); }
+  .casilla.j.libre { cursor:pointer; box-shadow:inset 0 0 0 2px #ffffff44; }
+  .casilla.j.libre.activa { box-shadow:inset 0 0 0 3px #fff; background:#7be063; }
+
+  /* ---- Cartas ---- */
+  .carta { position:relative; width:100%; height:100%; border-radius:10px; border:3px solid #aaa; background:#1d0f2e; display:flex; flex-direction:column;
+           cursor:pointer; box-shadow:0 3px 6px #0008; }
+  .r-c { border-color:#c8c8c8; --art:linear-gradient(160deg,#6a6a78,#2c2c36); --rc:#d8d8d8; }
+  .r-r { border-color:#4aa3ff; --art:linear-gradient(160deg,#2a73d0,#0b2a55); --rc:#6db4ff; box-shadow:0 0 8px #4aa3ffaa; }
+  .r-e { border-color:#b05cff; --art:linear-gradient(160deg,#8a3bd8,#2e0b57); --rc:#d39bff; box-shadow:0 0 10px #b05cffcc; }
+  .r-l { border-color:#ffd24a; --art:linear-gradient(160deg,#f0a000,#6b3b00); --rc:#ffe08a; animation:brillo 2s infinite; }
+  @keyframes brillo { 0%,100% { box-shadow:0 0 6px #ffd24a; } 50% { box-shadow:0 0 20px #fff2a8; } }
+  .carta.enemigo { border-style:solid; }
+  .carta.golpe { animation:golpe .4s; }
+  @keyframes golpe { 30% { transform:scale(1.14) rotate(-2deg); filter:brightness(1.8) saturate(2); } }
+  .art { position:relative; flex:1; min-height:0; border-radius:6px 6px 0 0; background:var(--art); display:flex; align-items:center; justify-content:center; overflow:hidden; }
+  .art span { font-size:2.1rem; filter:drop-shadow(0 2px 2px #000a); }
+  .art img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+  .nombre { background:#000a; font-size:.56rem; line-height:1.05; padding:2px; text-align:center; border-top:2px solid var(--rc); }
+  .coste { position:absolute; top:-9px; left:-9px; width:26px; height:26px; border-radius:50%; background:#f5b800; color:#2b1a00; border:2px solid #fff3c4;
+           display:flex; align-items:center; justify-content:center; font-size:.9rem; z-index:2; }
+  .carta.enemigo .coste { background:#9a6a35; color:#fff; border-color:#e8c9a0; }
+  .gema { position:absolute; top:-6px; right:-6px; width:14px; height:14px; transform:rotate(45deg); background:var(--rc); border:2px solid #fff; z-index:2; }
+  .fz, .vd { position:absolute; bottom:-9px; width:26px; height:26px; border-radius:50%; border:2px solid #fff; display:flex; align-items:center; justify-content:center; font-size:.9rem; z-index:2; }
+  .fz { left:-9px; background:#f5b800; color:#2b1a00; } .vd { right:-9px; background:#d62f3a; color:#fff; }
+  .sube { box-shadow:0 0 8px #7dff7d; } .baja { background:#7a1620; }
+  .rar { font-size:.6rem; color:var(--rc); text-align:center; } .t { font-size:.58rem; line-height:1.05; padding:1px 3px 8px; text-align:center; }
+
+  .mano { display:flex; gap:12px; overflow-x:auto; padding:14px 10px 12px; max-width:880px; margin:6px auto; }
+  .mano .carta { width:122px; height:184px; flex:0 0 auto; transition:transform .15s; }
+  .mano .carta:hover { transform:translateY(-6px); }
+  .mano .art span { font-size:2.8rem; } .mano .nombre { font-size:.72rem; }
+  .mano .carta.sel { transform:translateY(-12px); box-shadow:0 0 16px var(--verde); outline:3px solid var(--verde); }
+  .mano .carta.no { opacity:.5; }
+  .info { position:absolute; top:28px; right:-8px; width:22px; height:22px; border-radius:50%; border:2px solid #fff; background:#1b78b8; color:#fff; font-family:serif;
+          font-style:italic; font-size:.85rem; padding:0; line-height:1; z-index:3; cursor:pointer; }
+
+  #poderes { max-width:880px; margin:4px auto; display:flex; gap:6px; justify-content:center; flex-wrap:wrap; align-items:center; }
+  #poderes span { font-size:.85rem; }
+  #poderes button { font-size:.85rem; padding:6px 10px; background:#6b3fa0; color:#fff; border:2px solid #b78cf0; }
+  button { font-family:inherit; font-size:1.05rem; background:linear-gradient(#ffd166,#d4a017); color:#2b1a00; border:2px solid #fff3c4; border-radius:10px; padding:9px 18px; cursor:pointer; }
+  button:hover { filter:brightness(1.1); } button:disabled { opacity:.45; cursor:not-allowed; }
+  .acciones { text-align:center; margin:6px 0; }
+
+  /* ---- Ventanas ---- */
+  .velo { position:fixed; inset:0; background:rgba(0,0,0,.82); display:none; align-items:center; justify-content:center; padding:16px; z-index:20; }
+  .velo > div { background:#2b0d4a; border:3px solid var(--oro); border-radius:14px; padding:20px; max-width:560px; width:100%; }
+  #fin { text-align:center; } #fin h2 { margin-top:0; color:var(--oro); }
+  #detalle > div { display:flex; gap:20px; align-items:center; flex-wrap:wrap; justify-content:center; cursor:pointer; }
+  .gde { width:150px; height:214px; flex:0 0 auto; } .gde .art span { font-size:3.6rem; } .gde .nombre { font-size:.85rem; }
+  .dtxt { flex:1; min-width:200px; } .dtxt h3 { margin:0 0 4px; color:var(--oro); font-size:1.4rem; }
+  .dtxt ul { padding-left:18px; margin:6px 0; } .dtxt p { margin:6px 0; } .dtxt small { opacity:.7; }
+  .rc { font-size:1.05rem; }
+  .rc.r-c { color:#d8d8d8; } .rc.r-r { color:#6db4ff; } .rc.r-e { color:#d39bff; } .rc.r-l { color:#ffd24a; }
+  /* ---- Retoques para parecerse más a PvZ Heroes ---- */
+  .heroe { justify-content:center; gap:16px; }
+  .avatar { width:96px; height:96px; font-size:3.2rem; }
+  .vida { min-width:44px; height:44px; font-size:1.3rem; right:-16px; bottom:-10px; }
+  .orbe { width:60px; height:60px; border-radius:50%; display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1;
+          background:radial-gradient(circle at 30% 30%,#ffe27a,#d49a00); border:3px solid #fff3c4; color:#2b1a00; box-shadow:0 0 12px #ffd16688; }
+  .orbe.e { background:radial-gradient(circle at 30% 30%,#d9a066,#7a4a22); border-color:#e8c9a0; color:#fff; box-shadow:0 0 12px #9a6a3588; }
+  .orbe small { font-size:.9rem; } .orbe b { font-size:1.15rem; }
+  .hinfo small { display:block; opacity:.8; }
+  .mano { justify-content:safe center; }
+  .mano .carta { width:112px; height:168px; }
+</style>
 </head>
 <body>
-<h1>Has entrado correctamente</h1>
+<div class="top">
+  <img src="/logo.png" alt="" onerror="this.style.display='none'">
+  <h1>El Dos Ocultista · Tutorial</h1>
+  <button id="salir" type="button">Salir</button>
+</div>
+<div id="guia"></div>
+<div id="fase"></div>
+
+<div class="campo">
+  <div class="heroe e" id="hE">
+    <div class="orbe e" title="Monedas de madera"><small>🪙</small><b id="eEn"></b></div>
+    <div class="avatar"><span>🪵</span><img src="/heroes/tungtung.png" alt="" onerror="this.remove()"><b class="vida" id="eHp"></b><span class="flot" id="eFlot"></span></div>
+    <div class="hinfo"><b>Tung Tung Sahur</b></div>
+  </div>
+  <div class="tablero" id="tablero"></div>
+  <div class="heroe j" id="hJ">
+    <div class="orbe j" title="Mostasumas"><small>🟡</small><b id="jEn"></b></div>
+    <div class="avatar"><span>🧴</span><img src="/heroes/mostaza.png" alt="" onerror="this.remove()"><b class="vida" id="jHp"></b><span class="flot" id="jFlot"></span></div>
+    <div class="hinfo"><b>El Mostaza</b><small id="nombreJ">(<span id="nombre">tú</span>)</small></div>
+  </div>
+</div>
+<div id="poderes"></div>
+<div class="mano" id="mano"></div>
+<div class="acciones"><button id="btnFin" type="button">¡Luchar!</button></div>
+
+<div class="velo" id="fin"><div><h2 id="finT"></h2><p id="finP"></p><button id="otra" type="button">Jugar otra vez</button></div></div>
+<div class="velo" id="detalle"><div id="detalleCont"></div></div>
+
+<script>
+const LANES = 5;
+const ICONO = { gen:'🟡', blindado:'🛡', atraviesa:'➡', doble:'⚔⚔', letal:'☠' };
+const RAREZA = { c:'Común', r:'Rara', e:'Épica', l:'Legendaria' };
+const RAR_DESC = {
+  c:'Solo estadísticas y, como mucho, una habilidad simple.',
+  r:'Una habilidad fuerte o un efecto al jugarla.',
+  e:'Una habilidad más un efecto al jugarla o al morir.',
+  l:'Varias habilidades y efectos combinados.'
+};
+const KW = {
+  gen:       ['Generador', 'Al inicio de tu turno ganas +1 mostasuma por cada criatura con esta habilidad.'],
+  blindado:  ['Blindado', 'Recibe 1 punto menos de daño en cada golpe.'],
+  atraviesa: ['Atraviesa', 'Si destruye a la criatura de enfrente, el daño sobrante golpea al héroe.'],
+  doble:     ['Ataque extra', 'Ataca otra vez cuando termina el combate.'],
+  letal:     ['Letal', 'Destruye a cualquier criatura a la que haga daño.']
+};
+
+/* ================= CARTAS =================
+   r: rareza (c común · r rara · e épica · l legendaria)
+   ab: habilidades fijas · fx.jugar: efecto al jugarla · fx.morir: efecto al morir
+   Imagen propia: sube public/cartas/<id>.png  ·  Héroes: public/heroes/mostaza.png y tungtung.png */
+const CARTAS = {
+  mostacero: { n:'Mostacero',      e:'🧴', r:'c', c:1, a:1, h:2, ab:['gen'],      t:'🟡 +1 mostasuma al inicio de tu turno.' },
+  guardia:   { n:'Guardián Dos',   e:'🛡️', r:'c', c:2, a:1, h:4, ab:['blindado'], t:'🛡 Blindado: recibe 1 menos de daño.' },
+  cura:      { n:'Pócima Picante', e:'🧪', r:'c', c:1, s:'cura',                   t:'Cura 4 a tu héroe.' },
+  salpica:   { n:'Salpicadura',    e:'💥', r:'c', c:2, s:'dano',                   t:'2 de daño a todos los enemigos.' },
+  vigia:     { n:'Vigía Dorado',   e:'🔱', r:'r', c:3, a:3, h:3, ab:['atraviesa'], t:'➡ Atraviesa: el daño sobrante va al héroe.' },
+  cocinero:  { n:'Cocinero Oculto',e:'🍳', r:'r', c:2, a:2, h:3, fx:{ jugar:'robar' }, t:'Al jugarlo: robas 1 carta.' },
+  refuerzo:  { n:'Refuerzo',       e:'📯', r:'r', c:3, s:'refuerzo',                t:'+1/+1 a todas tus criaturas.' },
+  ocultista: { n:'Gran Ocultista', e:'🧙', r:'e', c:4, a:3, h:4, ab:['doble'], fx:{ morir:'chispa' },
+               t:'⚔⚔ Ataque extra tras el combate. Al morir: 2 de daño al héroe rival.' },
+  maestro:   { n:'Maestro de Salsas', e:'🍯', r:'e', c:3, a:2, h:4, ab:['gen','blindado'], fx:{ jugar:'cura3' },
+               t:'🟡🛡 Generador y Blindado. Al jugarlo: cura 3.' },
+  primigenia:{ n:'Mostaza Primigenia', e:'🌟', r:'l', c:5, a:4, h:6, ab:['gen','letal'], fx:{ jugar:['robar','dano2'] },
+               t:'🟡☠ Generador y Letal. Al jugarla: robas 1 y 2 de daño a todos los enemigos.' },
+  supremo:   { n:'El Dos Supremo', e:'👁️', r:'l', c:6, a:5, h:7, ab:['doble','blindado'], fx:{ jugar:'refuerzoTodos', morir:'chispa' },
+               t:'⚔⚔🛡 Al jugarlo: +1/+1 a tus criaturas. Al morir: 2 de daño al héroe rival.' },
+  // ---------------- Tung Tung Sahur ----------------
+  palito:    { n:'Palito',         e:'🥢', r:'c', c:1, a:1, h:2 },
+  tambor:    { n:'Tambor',         e:'🥁', r:'c', c:2, a:2, h:2 },
+  desp:      { n:'Despertador',    e:'⏰', r:'r', c:2, a:1, h:3, ab:['blindado'], fx:{ morir:'palito' }, t:'🛡 Blindado. Al morir: deja un Palito.' },
+  bate:      { n:'Bate de Madera', e:'🏏', r:'r', c:3, a:3, h:3, ab:['atraviesa'], t:'➡ Atraviesa: el daño sobrante va al héroe.' },
+  nocturno:  { n:'Sahur Nocturno', e:'🌙', r:'e', c:4, a:3, h:4, ab:['letal'], fx:{ jugar:'danoFrente' }, t:'☠ Letal. Al jugarlo: 3 de daño a la criatura de enfrente.' },
+  tungtung:  { n:'¡Tung Tung Tung Sahur!', e:'🪵', r:'l', c:6, a:5, h:6, ab:['doble','letal'], fx:{ jugar:'palito' }, t:'⚔⚔☠ Al jugarlo: invoca un Palito.' }
+};
+const MANO_INICIAL = ['mostacero','guardia','cocinero','maestro'];
+const MAZO_J = ['mostacero','mostacero','guardia','cura','salpica','salpica','vigia','vigia','cocinero','refuerzo','ocultista','primigenia','supremo'];
+const MAZO_E = ['palito','palito','palito','tambor','tambor','tambor','desp','desp','bate','bate','nocturno','tungtung'];
+
+/* ================= Efectos ================= */
+const otro = l => l === 'j' ? 'e' : 'j';
+const FX = {
+  robar:         c => robar(c.l),
+  cura3:         c => { const p = S[c.l]; p.hp = Math.min(p.mhp, p.hp + 3); },
+  dano2:         c => { const o = otro(c.l); for (let i = 0; i < LANES; i++) if (S[o].b[i]) herir(o, i, 2); },
+  refuerzoTodos: c => S[c.l].b.forEach(m => { if (m) { m.a++; m.h++; } }),
+  danoFrente:    c => { const o = otro(c.l); if (S[o].b[c.i]) herir(o, c.i, 3); },
+  chispa:        c => danoHeroe(otro(c.l), 2),
+  palito:        c => {
+    const libres = [...Array(LANES).keys()].filter(i => !S[c.l].b[i]);
+    const lane = !S[c.l].b[c.i] ? c.i : libres[0];
+    if (lane !== undefined) S[c.l].b[lane] = crear('palito');
+  }
+};
+const correr = (fx, c) => [].concat(fx || []).forEach(n => FX[n](c));
+const crear = k => { const c = CARTAS[k]; return { k, a:c.a, h:c.h, ab:c.ab || [], fx:c.fx || {} }; };
+const tiene = (m, x) => (m.ab || []).includes(x);
+
+const PODERES = [
+  { n:'Chorro picante',  e:'🌶️', t:'2 de daño al héroe rival', f:() => danoHeroe('e', 2) },
+  { n:'Segunda ración',  e:'🍽️', t:'Robas 1 carta',            f:() => robar('j') },
+  { n:'Frasco extra',    e:'🧴', t:'+1 mostasuma este turno',  f:() => { S.j.en++; } },
+  { n:'Capa de mostaza', e:'✨', t:'+1 vida a tus criaturas',  f:() => S.j.b.forEach(m => m && m.h++) }
+];
+
+const $ = s => document.querySelector(s);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const barajar = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const guia = t => { $('#guia').textContent = t; };
+let S, sel, fase, bloqueado, golp, g1, g2, heroHit = null;
+
+function danoHeroe(l, n) { S[l].hp -= n; heroHit = { l, n }; }
+
+function nuevo() {
+  S = { turno:1, poderUsado:false, ofrecidos:[],
+        j:{ hp:20, mhp:20, max:1, en:1, mazo:barajar(MAZO_J), mano:[...MANO_INICIAL], b:Array(LANES).fill(null) },
+        e:{ hp:15, mhp:15, max:1, en:1, mazo:barajar(MAZO_E), mano:[], b:Array(LANES).fill(null) } };
+  for (let i = 0; i < 3; i++) robar('e');
+  turnoEnemigo(); ofrecer(); sel = null; fase = 'jugador'; bloqueado = false; golp = null; g1 = g2 = false; heroHit = null;
+  $('#fin').style.display = 'none';
+  guia('¡Bienvenido! El rival coloca primero (arriba) y tú respondes (abajo, en el césped). Pulsa una carta y luego una casilla libre. Amarillo = fuerza, rojo = vida. 👆 Pulsa cualquier carta del tablero, o la «i» de tu mano, para ver sus habilidades y su rareza.');
+  render();
+}
+const robar = l => { const p = S[l]; if (p.mazo.length) p.mano.push(p.mazo.pop()); };
+const ofrecer = () => { S.ofrecidos = barajar([0,1,2,3]).slice(0, 3); S.poderUsado = false; };
+
+function cartaHTML(k, extra = '', vivo = null) {
+  const c = CARTAS[k], ab = (c.ab || []).map(x => ICONO[x]).join('');
+  let stats = '';
+  if (!c.s) {
+    const a = vivo ? vivo.a : c.a, h = vivo ? vivo.h : c.h;
+    stats = `<span class="fz ${a > c.a ? 'sube' : ''}">${a}</span><span class="vd ${h < c.h ? 'baja' : h > c.h ? 'sube' : ''}">${h}</span>`;
+  }
+  const txt = vivo ? '' : `<div class="rar">★ ${RAREZA[c.r]}</div><div class="t">${c.t || ''}</div>`;
+  return `<div class="carta r-${c.r} ${extra}"><span class="coste">${c.c}</span><span class="gema"></span>` +
+         `<div class="art"><span>${c.e}</span><img src="/cartas/${k}.png" alt="" onerror="this.remove()"></div>` +
+         `<div class="nombre">${ab} ${c.n}</div>${txt}${stats}</div>`;
+}
+
+// Ventana con las habilidades y la rareza de una carta
+function detalle(k, vivo = null) {
+  const c = CARTAS[k];
+  const kws = (c.ab || []).map(x => `<li>${ICONO[x]} <b>${KW[x][0]}:</b> ${KW[x][1]}</li>`).join('');
+  const stats = c.s ? '<p>Hechizo (se usa al pulsarlo).</p>'
+    : `<p>Fuerza <b>${vivo ? vivo.a : c.a}</b> · Vida <b>${vivo ? vivo.h : c.h}</b>${vivo ? ` <small>(base ${c.a}/${c.h})</small>` : ''}</p>`;
+  $('#detalleCont').innerHTML =
+    `<div class="gde">${cartaHTML(k, '', vivo || { a:c.a, h:c.h })}</div><div class="dtxt"><h3>${c.n}</h3>` +
+    `<p class="rc r-${c.r}">★ ${RAREZA[c.r]} · Coste ${c.c}</p><p><small>${RAR_DESC[c.r]}</small></p>${stats}` +
+    (kws ? `<ul>${kws}</ul>` : '') + (c.t ? `<p>${c.t}</p>` : '<p>Sin habilidades especiales.</p>') + '<p><small>(Pulsa para cerrar)</small></p></div>';
+  $('#detalle').style.display = 'flex';
+}
+$('#detalle').onclick = () => { $('#detalle').style.display = 'none'; };
+
+function efectoHeroe(id, h) {
+  const el = $(id), fl = $(id === '#hE' ? '#eFlot' : '#jFlot');
+  el.classList.remove('golpeH'); void el.offsetWidth; el.classList.add('golpeH');
+  fl.textContent = '-' + h.n; fl.classList.remove('go'); void fl.offsetWidth; fl.classList.add('go');
+}
+
+function render() {
+  $('#jHp').textContent = Math.max(0, S.j.hp); $('#eHp').textContent = Math.max(0, S.e.hp);
+  $('#jEn').textContent = S.j.en + '/' + S.j.max;
+  $('#eEn').textContent = S.e.en + '/' + S.e.max;
+  $('#fase').textContent = { jugador:'🟡 Tu fase · Ronda ' + S.turno, enemigo:'🪵 Tung Tung Sahur coloca sus criaturas', combate:'⚔ ¡Fase de lucha!' }[fase];
+  if (heroHit) { efectoHeroe(heroHit.l === 'e' ? '#hE' : '#hJ', heroHit); heroHit = null; }
+
+  const tab = $('#tablero'); tab.innerHTML = '';
+  for (let i = 0; i < LANES; i++) {
+    const carril = document.createElement('div'); carril.className = 'carril';
+    ['e', 'j'].forEach(lado => {
+      const m = S[lado].b[i], d = document.createElement('div'); d.className = 'casilla ' + lado;
+      if (m) {
+        d.innerHTML = cartaHTML(m.k, (lado === 'e' ? 'enemigo ' : '') + (golp && golp[0] === lado && golp[1] === i ? 'golpe' : ''), m);
+        d.firstChild.onclick = () => detalle(m.k, m);
+      } else if (lado === 'j') {
+        d.classList.add('libre'); if (sel !== null) d.classList.add('activa'); d.onclick = () => jugar(i);
+      }
+      carril.appendChild(d);
+    });
+    tab.appendChild(carril);
+  }
+  golp = null;
+
+  const mano = $('#mano'); mano.innerHTML = '';
+  S.j.mano.forEach((k, i) => {
+    const d = document.createElement('div');
+    d.innerHTML = cartaHTML(k, (sel === i ? 'sel ' : '') + (CARTAS[k].c > S.j.en ? 'no' : ''));
+    const el = d.firstChild; el.onclick = () => elegir(i);
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'info'; b.textContent = 'i';
+    b.onclick = e => { e.stopPropagation(); detalle(k); }; el.appendChild(b);
+    mano.appendChild(el);
+  });
+  const pw = $('#poderes'); pw.innerHTML = '';
+  if (fase === 'jugador' && !S.poderUsado && !bloqueado) {
+    pw.innerHTML = '<span>Superpoder (1 por turno):</span>';
+    S.ofrecidos.forEach((idx, i) => {
+      const p = PODERES[idx], b = document.createElement('button'); b.type = 'button';
+      b.textContent = p.e + ' ' + p.n + ' · ' + p.t; b.onclick = () => usarPoder(i); pw.appendChild(b);
+    });
+  }
+  $('#btnFin').disabled = bloqueado;
+}
+
+function usarPoder(i) {
+  if (bloqueado || S.poderUsado) return;
+  const p = PODERES[S.ofrecidos[i]]; p.f(); S.poderUsado = true;
+  guia('Has usado «' + p.n + '». Los superpoderes son gratis, pero solo uno por turno.');
+  if (!fin()) render();
+}
+
+function elegir(i) {
+  if (bloqueado) return;
+  const k = S.j.mano[i], c = CARTAS[k];
+  if (c.c > S.j.en) return guia('No tienes mostasumas suficientes para esa carta.');
+  if (c.s) {
+    if (c.s === 'cura') S.j.hp = Math.min(S.j.mhp, S.j.hp + 4);
+    else if (c.s === 'refuerzo') S.j.b.forEach(m => { if (m) { m.a++; m.h++; } });
+    else for (let l = 0; l < LANES; l++) if (S.e.b[l]) herir('e', l, 2);
+    S.j.en -= c.c; S.j.mano.splice(i, 1); sel = null; if (!fin()) render(); return;
+  }
+  sel = (sel === i) ? null : i;
+  guia(sel !== null ? 'Ahora pulsa una casilla libre del césped para colocar a ' + c.n + '.' : '');
+  render();
+}
+
+function jugar(lane) {
+  if (sel === null || bloqueado || S.j.b[lane]) return;
+  const k = S.j.mano[sel], c = CARTAS[k];
+  S.j.en -= c.c; S.j.b[lane] = crear(k); S.j.mano.splice(sel, 1); sel = null;
+  correr(c.fx && c.fx.jugar, { l:'j', i:lane });
+  if (!g1) { g1 = true; guia('¡Bien! Pulsa una criatura rival para ver sus habilidades. Debajo tienes 3 superpoderes de héroe (gratis, uno por turno). Cuando termines, pulsa «¡Luchar!».'); }
+  if (!fin()) render();
+}
+
+// ---- Daño y muerte ----
+function matar(lado, i) {
+  const m = S[lado].b[i]; S[lado].b[i] = null;
+  correr(m.fx && m.fx.morir, { l:lado, i });
+}
+function herir(lado, i, d) {
+  const m = S[lado].b[i]; if (!m) return;
+  m.h -= d; golp = [lado, i]; if (m.h <= 0) matar(lado, i);
+}
+function golpear(lado, i, m) {
+  const o = otro(lado), r = S[o].b[i];
+  if (!r) { danoHeroe(o, m.a); return; }
+  const d = tiene(r, 'blindado') ? Math.max(0, m.a - 1) : m.a, sobra = d - r.h;
+  golp = [o, i];
+  if (tiene(m, 'letal') && d > 0) r.h = 0; else r.h -= d;
+  if (r.h <= 0) { matar(o, i); if (tiene(m, 'atraviesa') && sobra > 0) danoHeroe(o, sobra); }
+}
+
+async function combate() {
+  for (let i = 0; i < LANES; i++) {
+    const a = S.j.b[i], z = S.e.b[i];
+    if (!a && !z) continue;
+    if (a) golpear('j', i, a);
+    if (z) golpear('e', i, z);
+    render(); await sleep(520);
+    if (fin()) return true;
+  }
+  for (let i = 0; i < LANES; i++) {
+    for (const lado of ['e', 'j']) {
+      const m = S[lado].b[i];
+      if (m && tiene(m, 'doble')) { golpear(lado, i, m); render(); await sleep(520); if (fin()) return true; }
+    }
+  }
+  return false;
+}
+
+function turnoEnemigo() {
+  S.e.max = Math.min(S.turno, 10); S.e.en = S.e.max; robar('e');
+  S.e.mano.sort((a, b) => CARTAS[b].c - CARTAS[a].c);
+  for (const k of [...S.e.mano]) {
+    const c = CARTAS[k]; if (c.c > S.e.en) continue;
+    const libres = [...Array(LANES).keys()].filter(i => !S.e.b[i]); if (!libres.length) break;
+    const ob = libres.find(i => S.j.b[i]) ?? libres[Math.floor(Math.random() * libres.length)];
+    S.e.en -= c.c; S.e.b[ob] = crear(k); S.e.mano.splice(S.e.mano.indexOf(k), 1);
+    correr(c.fx && c.fx.jugar, { l:'e', i:ob });
+  }
+}
+
+function fin() {
+  if (S.e.hp > 0 && S.j.hp > 0) return false;
+  const gana = S.e.hp <= 0; bloqueado = true; render();
+  $('#finT').textContent = gana ? '¡Victoria!' : 'Derrota';
+  $('#finP').textContent = gana ? 'Has vencido a Tung Tung Sahur. ¡Tutorial completado!' : 'Tung Tung Sahur te ha ganado esta vez. ¡Inténtalo de nuevo!';
+  $('#fin').style.display = 'flex'; return true;
+}
+
+$('#btnFin').onclick = async () => {
+  if (bloqueado) return;
+  bloqueado = true; sel = null; fase = 'combate'; render();
+  if (!g2) { g2 = true; guia('¡Fase de lucha! Carril por carril, de izquierda a derecha. En cada carril las dos criaturas se golpean a la vez; si el carril contrario está vacío, el golpe llega al héroe.'); }
+  if (await combate()) return;
+  S.turno++; S.j.max = Math.min(S.turno, 10); S.j.en = S.j.max;
+  const gens = S.j.b.filter(m => m && tiene(m, 'gen')).length; S.j.en += gens;
+  robar('j'); ofrecer(); fase = 'enemigo'; render();
+  guia('Nueva ronda: Tung Tung Sahur coloca sus criaturas primero…');
+  await sleep(900); turnoEnemigo(); if (fin()) return;
+  fase = 'jugador'; bloqueado = false;
+  guia((gens ? '🟡 Tus generadores te dan ' + gens + ' mostasuma(s) extra. ' : '') + 'Ronda ' + S.turno + ': pulsa las criaturas rivales para ver sus habilidades y responde.');
+  render();
+};
+$('#otra').onclick = nuevo;
+
+// ---------- Sesión ----------
+fetch('/api/yo').then(r => { if (!r.ok) throw 0; return r.json(); })
+  .then(u => { $('#nombre').textContent = u.nombre; })
+  .catch(() => { location.href = '/'; });
+$('#salir').onclick = async () => {
+  try { await fetch('/api/salir', { method:'POST', headers:{ 'Content-Type':'application/json' }, body:'{}' }); } catch {}
+  location.href = '/';
+};
+nuevo();
+</script>
 </body>
 </html>

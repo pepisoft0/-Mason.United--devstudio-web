@@ -143,13 +143,18 @@
             clip-path:polygon(0 0,100% 0,96% 50%,100% 100%,0 100%,4% 50%); }
   .dcita { font-style:italic; font-size:.95rem; margin-top:6px; }
   .dcierra { font-size:.7rem; opacity:.6; margin-top:10px; }
+  .velo h2 { margin-top:0; color:var(--oro); } .velo > div { text-align:center; }
+  #detalle > div { text-align:initial; }
+  #menu button { display:block; width:100%; margin:10px 0; }
+  .heroe.activo .avatar { box-shadow:0 0 26px #fff, 0 0 8px var(--oro); }
+  .top > div { display:flex; gap:6px; }
 </style>
 </head>
 <body>
 <div class="top">
   <img src="/logo.png" alt="" onerror="this.style.display='none'">
   <h1>El Dos Ocultista · Tutorial</h1>
-  <button id="salir" type="button">Salir</button>
+  <div><button id="bMenu" type="button">Menú</button> <button id="salir" type="button">Salir</button></div>
 </div>
 <div id="guia"></div>
 <div id="fase"></div>
@@ -158,21 +163,23 @@
   <div class="heroe e" id="hE">
     <div class="orbe e" title="Monedas de madera"><small>🪙</small><b id="eEn"></b></div>
     <div class="avatar"><span>🪵</span><img src="/heroes/tungtung.png" alt="" onerror="this.remove()"><b class="vida" id="eHp"></b><span class="flot" id="eFlot"></span></div>
-    <div class="hinfo"><b>Tung Tung Sahur</b></div>
+    <div class="hinfo"><b id="nomE">Tung Tung Sahur</b></div>
   </div>
   <div class="tablero" id="tablero"></div>
   <div class="heroe j" id="hJ">
     <div class="orbe j" title="Mostasumas"><small>🟡</small><b id="jEn"></b></div>
     <div class="avatar"><span>🧴</span><img src="/heroes/mostaza.png" alt="" onerror="this.remove()"><b class="vida" id="jHp"></b><span class="flot" id="jFlot"></span></div>
-    <div class="hinfo"><b>xxespasmosxx</b><small id="nombreJ">(<span id="nombre">tú</span>)</small></div>
+    <div class="hinfo"><b id="nomJ">xxespasmosxx</b><small id="nombreJ">(<span id="nombre">tú</span>)</small></div>
   </div>
 </div>
 <div id="poderes"></div>
 <div class="mano" id="mano"></div>
 <div class="acciones"><button id="btnFin" type="button">¡Luchar!</button></div>
 
-<div class="velo" id="fin"><div><h2 id="finT"></h2><p id="finP"></p><button id="otra" type="button">Jugar otra vez</button></div></div>
+<div class="velo" id="fin"><div><h2 id="finT"></h2><p id="finP"></p><button id="otra" type="button">Jugar otra vez</button> <button id="alMenu" type="button">Menú</button></div></div>
 <div class="velo" id="detalle"><div id="detalleCont"></div></div>
+<div class="velo" id="menu"><div><h2>El Dos Ocultista</h2><button id="mTut" type="button">🎓 Tutorial (volver a jugarlo)</button><button id="mLocal" type="button">👥 Modo local · 2 jugadores</button><button id="mCerrar" type="button">Cerrar</button></div></div>
+<div class="velo" id="pasa"><div><h2 id="pasaT"></h2><p id="pasaP"></p><button id="pasaB" type="button">Estoy listo</button></div></div>
 
 <script>
 const LANES = 5;
@@ -258,33 +265,65 @@ const correr = (fx, c) => [].concat(fx || []).forEach(n => FX[n](c));
 const crear = k => { const c = CARTAS[k]; return { k, a:c.a, h:c.h, ab:c.ab || [], fx:c.fx || {} }; };
 const tiene = (m, x) => (m.ab || []).includes(x);
 
-const PODERES = [
-  { n:'Chorro picante',  e:'🌶️', t:'2 de daño al héroe rival', f:() => danoHeroe('e', 2) },
-  { n:'Segunda ración',  e:'🍽️', t:'Robas 1 carta',            f:() => robar('j') },
-  { n:'Frasco extra',    e:'🧴', t:'+1 mostasuma este turno',  f:() => { S.j.en++; } },
-  { n:'Capa de mostaza', e:'✨', t:'+1 vida a tus criaturas',  f:() => S.j.b.forEach(m => m && m.h++) }
-];
+const PODERES = {
+  j: [
+    { n:'Chorro picante',  e:'🌶️', t:'2 de daño al héroe rival', f:l => danoHeroe(otro(l), 2) },
+    { n:'Segunda ración',  e:'🍽️', t:'Robas 1 carta',            f:l => robar(l) },
+    { n:'Frasco extra',    e:'🧴', t:'+1 mostasuma este turno',  f:l => { S[l].en++; } },
+    { n:'Capa de mostaza', e:'✨', t:'+1 vida a tus criaturas',  f:l => S[l].b.forEach(m => m && m.h++) }
+  ],
+  e: [
+    { n:'Redoble',       e:'🥁', t:'2 de daño al héroe rival',          f:l => danoHeroe(otro(l), 2) },
+    { n:'Madrugón',      e:'🌅', t:'Robas 1 carta',                     f:l => robar(l) },
+    { n:'Moneda extra',  e:'🪙', t:'+1 moneda de madera este turno',    f:l => { S[l].en++; } },
+    { n:'Barniz',        e:'🪵', t:'+1 vida a tus criaturas',           f:l => S[l].b.forEach(m => m && m.h++) }
+  ]
+};
 
 const $ = s => document.querySelector(s);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const barajar = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const guia = t => { $('#guia').textContent = t; };
-let S, sel, fase, bloqueado, golp, g1, g2, heroHit = null;
+let S, sel, fase, bloqueado, golp, g1, g2, heroHit = null, modo = 'tutorial', partida = 0;
 
 function danoHeroe(l, n) { S[l].hp -= n; heroHit = { l, n }; }
+const nuevoLado = (hp, mazo, mano) => ({ hp, mhp:hp, max:1, en:1, mazo, mano, b:Array(LANES).fill(null), pw:{ ofr:[], usado:false } });
+const ofrecer = l => { S[l].pw = { ofr:barajar([0,1,2,3]).slice(0, 3), usado:false }; };
+const robar = l => { const p = S[l]; if (p.mazo.length) p.mano.push(p.mazo.pop()); };
+// Qué bando puede jugar ahora mismo (null = nadie: combate, animaciones o pantalla de relevo)
+const actuando = () => bloqueado ? null : fase === 'jugador' ? 'j' : (fase === 'enemigo' && modo === 'local') ? 'e' : null;
+function cerrarVelos() { ['#fin', '#pasa', '#menu', '#detalle'].forEach(id => { $(id).style.display = 'none'; }); }
+function pasar(titulo, texto) {            // pantalla de relevo: oculta la mano hasta que el jugador pulsa «Estoy listo»
+  return new Promise(res => {
+    $('#pasaT').textContent = titulo; $('#pasaP').textContent = texto; $('#pasa').style.display = 'flex';
+    $('#pasaB').onclick = () => { $('#pasa').style.display = 'none'; res(); };
+  });
+}
 
-function nuevo() {
-  S = { turno:1, poderUsado:false, ofrecidos:[],
-        j:{ hp:20, mhp:20, max:1, en:1, mazo:barajar(MAZO_J), mano:[...MANO_INICIAL], b:Array(LANES).fill(null) },
-        e:{ hp:15, mhp:15, max:1, en:1, mazo:barajar(MAZO_E), mano:[], b:Array(LANES).fill(null) } };
+function nuevo() {                         // TUTORIAL contra Tung Tung Sahur (controlado por la página)
+  partida++; modo = 'tutorial';
+  S = { turno:1, j:nuevoLado(20, barajar(MAZO_J), [...MANO_INICIAL]), e:nuevoLado(15, barajar(MAZO_E), []) };
   for (let i = 0; i < 3; i++) robar('e');
-  turnoEnemigo(); ofrecer(); sel = null; fase = 'jugador'; bloqueado = false; golp = null; g1 = g2 = false; heroHit = null;
-  $('#fin').style.display = 'none';
-  guia('¡Bienvenido! El rival coloca primero (arriba) y tú respondes (abajo, en el césped). Pulsa una carta y luego una casilla libre. Amarillo = fuerza, rojo = vida. 👆 Pulsa cualquier carta del tablero, o la «i» de tu mano, para ver sus habilidades y su rareza.');
+  turnoEnemigo(); ofrecer('j'); ofrecer('e');
+  sel = null; fase = 'jugador'; bloqueado = false; golp = null; g1 = g2 = false; heroHit = null;
+  cerrarVelos(); $('#nomE').textContent = 'Tung Tung Sahur'; $('#nomJ').textContent = 'xxespasmosxx';
+  guia('¡Bienvenido! El rival coloca primero (arriba) y tú respondes (abajo, en el césped). Pulsa una carta y luego una casilla libre. Amarillo = fuerza, rojo = vida. Pulsa cualquier carta del tablero, o la «i» de tu mano, para ver sus habilidades y su rareza.');
   render();
 }
-const robar = l => { const p = S[l]; if (p.mazo.length) p.mano.push(p.mazo.pop()); };
-const ofrecer = () => { S.ofrecidos = barajar([0,1,2,3]).slice(0, 3); S.poderUsado = false; };
+
+async function nuevoLocal() {              // MODO LOCAL: dos jugadores en el mismo dispositivo
+  const id = ++partida; modo = 'local';
+  S = { turno:1, j:nuevoLado(20, barajar(MAZO_J), []), e:nuevoLado(20, barajar(MAZO_E), []) };
+  for (let i = 0; i < 4; i++) { robar('j'); robar('e'); }
+  ofrecer('j'); ofrecer('e');
+  sel = null; golp = null; heroHit = null; g1 = g2 = true; fase = 'enemigo'; bloqueado = true;
+  cerrarVelos(); $('#nomE').textContent = 'Jugador 2 · Tung Tung Sahur'; $('#nomJ').textContent = 'Jugador 1 · xxespasmosxx';
+  guia('Modo local: el jugador 2 (arriba) coloca primero y después responde el jugador 1 (abajo). Pasaos el dispositivo cuando os lo pida.');
+  render();
+  await pasar('Jugador 2 · Tung Tung Sahur', 'Coloca tus criaturas primero. El jugador 1 no debe mirar la pantalla.');
+  if (id !== partida) return;
+  bloqueado = false; guia('Jugador 2: coloca tus criaturas y pulsa «Terminar mi fase».'); render();
+}
 
 function cartaHTML(k, extra = '', vivo = null) {
   const c = CARTAS[k], ab = (c.ab || []).map(x => ICONO[x]).join('');
@@ -323,10 +362,14 @@ function efectoHeroe(id, h) {
 }
 
 function render() {
+  const act = actuando(), local = modo === 'local', ver = act || (local ? null : 'j');
   $('#jHp').textContent = Math.max(0, S.j.hp); $('#eHp').textContent = Math.max(0, S.e.hp);
-  $('#jEn').textContent = S.j.en + '/' + S.j.max;
-  $('#eEn').textContent = S.e.en + '/' + S.e.max;
-  $('#fase').textContent = { jugador:'🟡 Tu fase · Ronda ' + S.turno, enemigo:'🪵 Tung Tung Sahur coloca sus criaturas', combate:'⚔ ¡Fase de lucha!' }[fase];
+  $('#jEn').textContent = S.j.en + '/' + S.j.max; $('#eEn').textContent = S.e.en + '/' + S.e.max;
+  $('#hE').classList.toggle('activo', act === 'e'); $('#hJ').classList.toggle('activo', act === 'j');
+  $('#fase').textContent = {
+    jugador: local ? '🟡 Fase del jugador 1 · Ronda ' + S.turno : '🟡 Tu fase · Ronda ' + S.turno,
+    enemigo: local ? '🪵 Fase del jugador 2 · Ronda ' + S.turno : '🪵 Tung Tung Sahur coloca sus criaturas',
+    combate: '⚔ ¡Fase de lucha!' }[fase];
   if (heroHit) { efectoHeroe(heroHit.l === 'e' ? '#hE' : '#hJ', heroHit); heroHit = null; }
 
   const tab = $('#tablero'); tab.innerHTML = '';
@@ -337,7 +380,7 @@ function render() {
       if (m) {
         d.innerHTML = cartaHTML(m.k, (lado === 'e' ? 'enemigo ' : '') + (golp && golp[0] === lado && golp[1] === i ? 'golpe' : ''), m);
         d.firstChild.onclick = () => detalle(m.k, m);
-      } else if (lado === 'j') {
+      } else if (lado === act) {
         d.classList.add('libre'); if (sel !== null) d.classList.add('activa'); d.onclick = () => jugar(i);
       }
       carril.appendChild(d);
@@ -347,53 +390,54 @@ function render() {
   golp = null;
 
   const mano = $('#mano'); mano.innerHTML = '';
-  S.j.mano.forEach((k, i) => {
+  if (ver) S[ver].mano.forEach((k, i) => {
     const d = document.createElement('div');
-    d.innerHTML = cartaHTML(k, (sel === i ? 'sel ' : '') + (CARTAS[k].c > S.j.en ? 'no' : ''));
+    d.innerHTML = cartaHTML(k, (ver === 'e' ? 'enemigo ' : '') + (sel === i && act ? 'sel ' : '') + (CARTAS[k].c > S[ver].en ? 'no' : ''));
     const el = d.firstChild; el.onclick = () => elegir(i);
     const b = document.createElement('button'); b.type = 'button'; b.className = 'info'; b.textContent = 'i';
     b.onclick = e => { e.stopPropagation(); detalle(k); }; el.appendChild(b);
     mano.appendChild(el);
   });
   const pw = $('#poderes'); pw.innerHTML = '';
-  if (fase === 'jugador' && !S.poderUsado && !bloqueado) {
+  if (act && !S[act].pw.usado) {
     pw.innerHTML = '<span>Superpoder (1 por turno):</span>';
-    S.ofrecidos.forEach((idx, i) => {
-      const p = PODERES[idx], b = document.createElement('button'); b.type = 'button';
+    S[act].pw.ofr.forEach((idx, i) => {
+      const p = PODERES[act][idx], b = document.createElement('button'); b.type = 'button';
       b.textContent = p.e + ' ' + p.n + ' · ' + p.t; b.onclick = () => usarPoder(i); pw.appendChild(b);
     });
   }
-  $('#btnFin').disabled = bloqueado;
+  $('#btnFin').textContent = act === 'e' ? 'Terminar mi fase' : '¡Luchar!';
+  $('#btnFin').disabled = !act;
 }
 
 function usarPoder(i) {
-  if (bloqueado || S.poderUsado) return;
-  const p = PODERES[S.ofrecidos[i]]; p.f(); S.poderUsado = true;
+  const l = actuando(); if (!l || S[l].pw.usado) return;
+  const p = PODERES[l][S[l].pw.ofr[i]]; p.f(l); S[l].pw.usado = true;
   guia('Has usado «' + p.n + '». Los superpoderes son gratis, pero solo uno por turno.');
   if (!fin()) render();
 }
 
 function elegir(i) {
-  if (bloqueado) return;
-  const k = S.j.mano[i], c = CARTAS[k];
-  if (c.c > S.j.en) return guia('No tienes mostasumas suficientes para esa carta.');
+  const l = actuando(); if (!l) return;
+  const k = S[l].mano[i], c = CARTAS[k];
+  if (c.c > S[l].en) return guia('No tienes recursos suficientes para esa carta.');
   if (c.s) {
-    if (c.s === 'cura') S.j.hp = Math.min(S.j.mhp, S.j.hp + 4);
-    else if (c.s === 'refuerzo') S.j.b.forEach(m => { if (m) { m.a++; m.h++; } });
-    else for (let l = 0; l < LANES; l++) if (S.e.b[l]) herir('e', l, 2);
-    S.j.en -= c.c; S.j.mano.splice(i, 1); sel = null; if (!fin()) render(); return;
+    if (c.s === 'cura') S[l].hp = Math.min(S[l].mhp, S[l].hp + 4);
+    else if (c.s === 'refuerzo') S[l].b.forEach(m => { if (m) { m.a++; m.h++; } });
+    else { const o = otro(l); for (let n = 0; n < LANES; n++) if (S[o].b[n]) herir(o, n, 2); }
+    S[l].en -= c.c; S[l].mano.splice(i, 1); sel = null; if (!fin()) render(); return;
   }
   sel = (sel === i) ? null : i;
-  guia(sel !== null ? 'Ahora pulsa una casilla libre del césped para colocar a ' + c.n + '.' : '');
+  guia(sel !== null ? 'Ahora pulsa una casilla libre de tu fila para colocar a ' + c.n + '.' : '');
   render();
 }
 
 function jugar(lane) {
-  if (sel === null || bloqueado || S.j.b[lane]) return;
-  const k = S.j.mano[sel], c = CARTAS[k];
-  S.j.en -= c.c; S.j.b[lane] = crear(k); S.j.mano.splice(sel, 1); sel = null;
-  correr(c.fx && c.fx.jugar, { l:'j', i:lane });
-  if (!g1) { g1 = true; guia('¡Bien! Pulsa una criatura rival para ver sus habilidades. Debajo tienes 3 superpoderes de héroe (gratis, uno por turno). Cuando termines, pulsa «¡Luchar!».'); }
+  const l = actuando(); if (!l || sel === null || S[l].b[lane]) return;
+  const k = S[l].mano[sel], c = CARTAS[k];
+  S[l].en -= c.c; S[l].b[lane] = crear(k); S[l].mano.splice(sel, 1); sel = null;
+  correr(c.fx && c.fx.jugar, { l, i:lane });
+  if (modo === 'tutorial' && !g1) { g1 = true; guia('¡Bien! Pulsa una criatura rival para ver sus habilidades. Debajo tienes 3 superpoderes de héroe (gratis, uno por turno). Cuando termines, pulsa «¡Luchar!».'); }
   if (!fin()) render();
 }
 
@@ -416,18 +460,19 @@ function golpear(lado, i, m) {
 }
 
 async function combate() {
+  const id = partida;
   for (let i = 0; i < LANES; i++) {
     const a = S.j.b[i], z = S.e.b[i];
     if (!a && !z) continue;
     if (a) golpear('j', i, a);
     if (z) golpear('e', i, z);
     render(); await sleep(520);
-    if (fin()) return true;
+    if (id !== partida || fin()) return true;
   }
   for (let i = 0; i < LANES; i++) {
     for (const lado of ['e', 'j']) {
       const m = S[lado].b[i];
-      if (m && tiene(m, 'doble')) { golpear(lado, i, m); render(); await sleep(520); if (fin()) return true; }
+      if (m && tiene(m, 'doble')) { golpear(lado, i, m); render(); await sleep(520); if (id !== partida || fin()) return true; }
     }
   }
   return false;
@@ -448,26 +493,57 @@ function turnoEnemigo() {
 function fin() {
   if (S.e.hp > 0 && S.j.hp > 0) return false;
   const gana = S.e.hp <= 0; bloqueado = true; render();
-  $('#finT').textContent = gana ? '¡Victoria!' : 'Derrota';
-  $('#finP').textContent = gana ? 'Has vencido a Tung Tung Sahur. ¡Tutorial completado!' : 'Tung Tung Sahur te ha ganado esta vez. ¡Inténtalo de nuevo!';
+  if (modo === 'local') {
+    $('#finT').textContent = gana ? '¡Gana el jugador 1!' : '¡Gana el jugador 2!';
+    $('#finP').textContent = gana ? 'xxespasmosxx ha vencido a Tung Tung Sahur.' : 'Tung Tung Sahur se ha impuesto.';
+  } else {
+    $('#finT').textContent = gana ? '¡Victoria!' : 'Derrota';
+    $('#finP').textContent = gana ? 'Has vencido a Tung Tung Sahur. ¡Tutorial completado! Ahora puedes jugar contra otra persona en el modo local desde el menú.'
+                                  : 'Tung Tung Sahur te ha ganado esta vez. ¡Inténtalo de nuevo!';
+  }
   $('#fin').style.display = 'flex'; return true;
 }
 
 $('#btnFin').onclick = async () => {
-  if (bloqueado) return;
-  bloqueado = true; sel = null; fase = 'combate'; render();
-  if (!g2) { g2 = true; guia('¡Fase de lucha! Carril por carril, de izquierda a derecha. En cada carril las dos criaturas se golpean a la vez; si el carril contrario está vacío, el golpe llega al héroe.'); }
-  if (await combate()) return;
-  S.turno++; S.j.max = Math.min(S.turno, 10); S.j.en = S.j.max;
-  const gens = S.j.b.filter(m => m && tiene(m, 'gen')).length; S.j.en += gens;
-  robar('j'); ofrecer(); fase = 'enemigo'; render();
-  guia('Nueva ronda: Tung Tung Sahur coloca sus criaturas primero…');
-  await sleep(900); turnoEnemigo(); if (fin()) return;
-  fase = 'jugador'; bloqueado = false;
-  guia((gens ? '🟡 Tus generadores te dan ' + gens + ' mostasuma(s) extra. ' : '') + 'Ronda ' + S.turno + ': pulsa las criaturas rivales para ver sus habilidades y responde.');
-  render();
+  const l = actuando(); if (!l) return;
+  const id = partida; sel = null;
+  if (l === 'e') {                         // modo local: termina el jugador 2 y pasa al jugador 1
+    bloqueado = true; fase = 'jugador'; render();
+    await pasar('Jugador 1 · xxespasmosxx', 'Mira dónde ha colocado Tung Tung Sahur sus criaturas y responde.');
+    if (id !== partida) return;
+    bloqueado = false; guia('Jugador 1: coloca tus criaturas y pulsa «¡Luchar!».'); render(); return;
+  }
+  bloqueado = true; fase = 'combate'; render();
+  if (modo === 'tutorial' && !g2) { g2 = true; guia('¡Fase de lucha! Carril por carril, de izquierda a derecha. En cada carril las dos criaturas se golpean a la vez; si el carril contrario está vacío, el golpe llega al héroe.'); }
+  if ((await combate()) || id !== partida) return;
+  S.turno++;
+  if (modo === 'tutorial') {
+    const gens = S.j.b.filter(m => m && tiene(m, 'gen')).length;
+    S.j.max = Math.min(S.turno, 10); S.j.en = S.j.max + gens;
+    robar('j'); ofrecer('j'); ofrecer('e'); fase = 'enemigo'; render();
+    guia('Nueva ronda: Tung Tung Sahur coloca sus criaturas primero…');
+    await sleep(900); if (id !== partida) return;
+    turnoEnemigo(); if (fin()) return;
+    fase = 'jugador'; bloqueado = false;
+    guia((gens ? '🟡 Tus generadores te dan ' + gens + ' mostasuma(s) extra. ' : '') + 'Ronda ' + S.turno + ': pulsa las criaturas rivales para ver sus habilidades y responde.');
+    render();
+  } else {
+    for (const x of ['j', 'e']) {
+      const g = S[x].b.filter(m => m && tiene(m, 'gen')).length;
+      S[x].max = Math.min(S.turno, 10); S[x].en = S[x].max + g; robar(x); ofrecer(x);
+    }
+    fase = 'enemigo'; render();
+    await pasar('Jugador 2 · Tung Tung Sahur', 'Ronda ' + S.turno + ': coloca tus criaturas primero. El jugador 1 no debe mirar la pantalla.');
+    if (id !== partida) return;
+    bloqueado = false; guia('Jugador 2: coloca tus criaturas y pulsa «Terminar mi fase».'); render();
+  }
 };
-$('#otra').onclick = nuevo;
+$('#otra').onclick = () => (modo === 'local' ? nuevoLocal() : nuevo());
+$('#alMenu').onclick = () => { $('#fin').style.display = 'none'; $('#menu').style.display = 'flex'; };
+$('#bMenu').onclick = () => { $('#menu').style.display = 'flex'; };
+$('#mTut').onclick = () => nuevo();
+$('#mLocal').onclick = () => nuevoLocal();
+$('#mCerrar').onclick = () => { $('#menu').style.display = 'none'; };
 
 // ---------- Sesión ----------
 fetch('/api/yo').then(r => { if (!r.ok) throw 0; return r.json(); })

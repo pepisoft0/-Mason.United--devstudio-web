@@ -105,6 +105,44 @@
   .hinfo small { display:block; opacity:.8; }
   .mano { justify-content:safe center; }
   .mano .carta { width:112px; height:168px; }
+  /* ---- Cartas estilo PvZ Heroes: retrato redondo, coste en estrella, fuerza y vida debajo ---- */
+  .casilla { height:128px; }
+  .carta { align-items:center; justify-content:flex-start; padding-top:8px; background:radial-gradient(circle at 50% 25%,#3f1d63,#170a26); }
+  .pc { position:relative; width:min(76px,80%); aspect-ratio:1; margin-top:4px; flex:0 0 auto; }
+  .retrato { position:relative; width:100%; height:100%; border-radius:50%; border:3px solid var(--rc); background:var(--art); overflow:hidden;
+             display:flex; align-items:center; justify-content:center; box-shadow:inset 0 0 12px #0009; }
+  .retrato span { font-size:2.1rem; filter:drop-shadow(0 2px 2px #000a); }
+  .retrato img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+  .statsb { position:absolute; left:-6px; right:-6px; bottom:-13px; display:flex; justify-content:space-between; z-index:2; }
+  .sf { width:26px; height:26px; border-radius:8px; background:linear-gradient(#d6f04e,#6aa800); border:2px solid #fff; color:#1f3300; display:flex; align-items:center; justify-content:center; font-size:.95rem; }
+  .sv { position:relative; width:30px; height:28px; display:flex; align-items:center; justify-content:center; }
+  .sv i { position:absolute; font-style:normal; font-size:2.1rem; line-height:1; color:#d62f3a; text-shadow:0 0 2px #fff,0 0 2px #fff,0 0 3px #fff; }
+  .sv b { position:relative; color:#fff; font-size:.9rem; text-shadow:0 1px 2px #000; }
+  .coste { width:32px; height:32px; top:-8px; left:-8px; border:0; border-radius:0; background:linear-gradient(#ffe27a,#e0a800); color:#2b1a00; font-size:.95rem;
+           clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%); padding-top:3px; filter:drop-shadow(0 1px 1px #000); }
+  .carta.enemigo .coste { background:linear-gradient(#e0b27a,#8b5a2b); color:#fff; }
+  .nombre { background:none; border:0; margin-top:16px; font-size:.58rem; padding:0 2px; }
+  .mano .carta { height:176px; } .mano .pc { width:min(84px,82%); } .mano .retrato span { font-size:2.6rem; }
+
+  /* ---- Ficha de carta ---- */
+  #detalle > div { display:block; background:none; border:0; padding:70px 0 0; max-width:330px; }
+  .det { position:relative; text-align:center; padding:74px 18px 12px; border-radius:24px; border:6px solid var(--rc); cursor:pointer;
+         background:radial-gradient(circle at 50% 0%,#3f1d63,#170a26); }
+  .dpc { position:absolute; top:-62px; left:50%; transform:translateX(-50%); width:124px; height:124px; }
+  .dpc .retrato { border-width:6px; } .dpc .retrato span { font-size:3.8rem; }
+  .dpc .coste { width:48px; height:48px; top:-10px; left:-26px; font-size:1.3rem; padding-top:6px; }
+  .dpc .gema { width:20px; height:20px; top:4px; right:-6px; }
+  .dpc .statsb { left:2px; right:2px; bottom:-18px; }
+  .dpc .sf { width:40px; height:40px; font-size:1.4rem; border-radius:11px; }
+  .dpc .sv { width:46px; height:42px; } .dpc .sv i { font-size:3.1rem; } .dpc .sv b { font-size:1.3rem; }
+  .dnombre { font-size:1.7rem; margin-top:14px; text-shadow:0 2px 0 #000; }
+  .dtipo { opacity:.8; font-size:.95rem; }
+  .ddesc { font-size:1.1rem; margin:10px 0; min-height:2.6em; }
+  .dkw { text-align:left; font-size:.8rem; opacity:.9; padding-left:18px; margin:4px 0 8px; }
+  .dcinta { background:linear-gradient(#ffd166,#d4a017); color:#2b1a00; padding:5px 22px; margin:12px -30px 6px; font-size:1.1rem; letter-spacing:1px;
+            clip-path:polygon(0 0,100% 0,96% 50%,100% 100%,0 100%,4% 50%); }
+  .dcita { font-style:italic; font-size:.95rem; margin-top:6px; }
+  .dcierra { font-size:.7rem; opacity:.6; margin-top:10px; }
 </style>
 </head>
 <body>
@@ -126,7 +164,7 @@
   <div class="heroe j" id="hJ">
     <div class="orbe j" title="Mostasumas"><small>🟡</small><b id="jEn"></b></div>
     <div class="avatar"><span>🧴</span><img src="/heroes/mostaza.png" alt="" onerror="this.remove()"><b class="vida" id="jHp"></b><span class="flot" id="jFlot"></span></div>
-    <div class="hinfo"><b>El Mostaza</b><small id="nombreJ">(<span id="nombre">tú</span>)</small></div>
+    <div class="hinfo"><b>xxespasmosxx</b><small id="nombreJ">(<span id="nombre">tú</span>)</small></div>
   </div>
 </div>
 <div id="poderes"></div>
@@ -159,29 +197,44 @@ const KW = {
    ab: habilidades fijas · fx.jugar: efecto al jugarla · fx.morir: efecto al morir
    Imagen propia: sube public/cartas/<id>.png  ·  Héroes: public/heroes/mostaza.png y tungtung.png */
 const CARTAS = {
-  mostacero: { n:'Mostacero',      e:'🧴', r:'c', c:1, a:1, h:2, ab:['gen'],      t:'🟡 +1 mostasuma al inicio de tu turno.' },
-  guardia:   { n:'Guardián Dos',   e:'🛡️', r:'c', c:2, a:1, h:4, ab:['blindado'], t:'🛡 Blindado: recibe 1 menos de daño.' },
-  cura:      { n:'Pócima Picante', e:'🧪', r:'c', c:1, s:'cura',                   t:'Cura 4 a tu héroe.' },
-  salpica:   { n:'Salpicadura',    e:'💥', r:'c', c:2, s:'dano',                   t:'2 de daño a todos los enemigos.' },
-  vigia:     { n:'Vigía Dorado',   e:'🔱', r:'r', c:3, a:3, h:3, ab:['atraviesa'], t:'➡ Atraviesa: el daño sobrante va al héroe.' },
-  cocinero:  { n:'Cocinero Oculto',e:'🍳', r:'r', c:2, a:2, h:3, fx:{ jugar:'robar' }, t:'Al jugarlo: robas 1 carta.' },
-  refuerzo:  { n:'Refuerzo',       e:'📯', r:'r', c:3, s:'refuerzo',                t:'+1/+1 a todas tus criaturas.' },
-  ocultista: { n:'Gran Ocultista', e:'🧙', r:'e', c:4, a:3, h:4, ab:['doble'], fx:{ morir:'chispa' },
-               t:'⚔⚔ Ataque extra tras el combate. Al morir: 2 de daño al héroe rival.' },
-  maestro:   { n:'Maestro de Salsas', e:'🍯', r:'e', c:3, a:2, h:4, ab:['gen','blindado'], fx:{ jugar:'cura3' },
-               t:'🟡🛡 Generador y Blindado. Al jugarlo: cura 3.' },
-  primigenia:{ n:'Mostaza Primigenia', e:'🌟', r:'l', c:5, a:4, h:6, ab:['gen','letal'], fx:{ jugar:['robar','dano2'] },
-               t:'🟡☠ Generador y Letal. Al jugarla: robas 1 y 2 de daño a todos los enemigos.' },
-  supremo:   { n:'El Dos Supremo', e:'👁️', r:'l', c:6, a:5, h:7, ab:['doble','blindado'], fx:{ jugar:'refuerzoTodos', morir:'chispa' },
-               t:'⚔⚔🛡 Al jugarlo: +1/+1 a tus criaturas. Al morir: 2 de daño al héroe rival.' },
+  // tipo = subtítulo · t = descripción · cita = frase de la carta
+  mostacero: { n:'Mostacero', e:'🧴', r:'c', c:1, a:1, h:2, ab:['gen'], tipo:'Frasco · Salsa',
+    t:'Al inicio de tu turno, ganas +1 mostasuma.', cita:'“Un chorrito y todo cambia.”' },
+  guardia:   { n:'xxfornitexx', e:'🛡️', r:'c', c:2, a:1, h:4, ab:['blindado'], tipo:'Guardián · Frasco',
+    t:'Blindado: recibe 1 punto menos de daño.', cita:'“Nadie pasa sin permiso del Dos.”' },
+  cura:      { n:'mostaza con miel', e:'🧪', r:'c', c:1, s:'cura', tipo:'Truco · Poción',
+    t:'Cura 4 de vida a tu héroe.', cita:'“Pica, pero sana.”' },
+  salpica:   { n:'salsa agrica de tritonman', e:'💥', r:'c', c:2, s:'dano', tipo:'Truco · Salsa',
+    t:'Hace 2 de daño a todas las criaturas rivales.', cita:'“¡Cuidado con las manchas!”' },
+  vigia:     { n:'el pequeño benjamin', e:'🔱', r:'r', c:3, a:3, h:3, ab:['atraviesa'], tipo:'Vigía · Orden',
+    t:'Atraviesa: si destruye a la criatura de enfrente, el daño sobrante golpea al héroe.', cita:'“Lo veo todo, incluso tus errores.”' },
+  cocinero:  { n:'bolsón', e:'🍳', r:'r', c:2, a:2, h:3, fx:{ jugar:'robar' }, tipo:'Cocinero · Orden',
+    t:'Al jugarlo, robas 1 carta.', cita:'“Siempre hay un ingrediente secreto.”' },
+  refuerzo:  { n:'mostaza de la amistad', e:'📯', r:'r', c:3, s:'refuerzo', tipo:'Truco · Orden',
+    t:'Tus criaturas ganan +1/+1.', cita:'“¡Todos a la mesa!”' },
+  ocultista: { n:'bebe ceo super gordo', e:'🧙', r:'e', c:4, a:3, h:4, ab:['doble'], fx:{ morir:'chispa' }, tipo:'Mago · Orden',
+    t:'Tras el combate hace un ataque extra. Al morir, hace 2 de daño al héroe rival.', cita:'“El Dos siempre cobra sus deudas.”' },
+  maestro:   { n:'bebe jefazo', e:'🍯', r:'e', c:3, a:2, h:4, ab:['gen','blindado'], fx:{ jugar:'cura3' }, tipo:'Maestro · Salsa',
+    t:'Generador y Blindado. Al jugarlo, cura 3 a tu héroe.', cita:'“Mi receta es un secreto de siglos.”' },
+  primigenia:{ n:'evilcheca67', e:'🌟', r:'l', c:5, a:4, h:6, ab:['gen','letal'], fx:{ jugar:['robar','dano2'] }, tipo:'Salsa · Ancestral',
+    t:'Generador y Letal. Al jugarla, robas 1 carta y hace 2 de daño a todas las criaturas rivales.', cita:'“Existía antes que el primer bocadillo.”' },
+  supremo:   { n:'Checa “el mason del futuro”', e:'👁️', r:'l', c:6, a:5, h:7, ab:['doble','blindado'], fx:{ jugar:'refuerzoTodos', morir:'chispa' }, tipo:'Líder · Orden',
+    t:'Ataque extra y Blindado. Al jugarlo, tus criaturas ganan +1/+1. Al morir, hace 2 de daño al héroe rival.', cita:'“Dos es compañía… y también un ejército.”' },
   // ---------------- Tung Tung Sahur ----------------
-  palito:    { n:'Palito',         e:'🥢', r:'c', c:1, a:1, h:2 },
-  tambor:    { n:'Tambor',         e:'🥁', r:'c', c:2, a:2, h:2 },
-  desp:      { n:'Despertador',    e:'⏰', r:'r', c:2, a:1, h:3, ab:['blindado'], fx:{ morir:'palito' }, t:'🛡 Blindado. Al morir: deja un Palito.' },
-  bate:      { n:'Bate de Madera', e:'🏏', r:'r', c:3, a:3, h:3, ab:['atraviesa'], t:'➡ Atraviesa: el daño sobrante va al héroe.' },
-  nocturno:  { n:'Sahur Nocturno', e:'🌙', r:'e', c:4, a:3, h:4, ab:['letal'], fx:{ jugar:'danoFrente' }, t:'☠ Letal. Al jugarlo: 3 de daño a la criatura de enfrente.' },
-  tungtung:  { n:'¡Tung Tung Tung Sahur!', e:'🪵', r:'l', c:6, a:5, h:6, ab:['doble','letal'], fx:{ jugar:'palito' }, t:'⚔⚔☠ Al jugarlo: invoca un Palito.' }
+  palito:    { n:'lil tung tung sahur', e:'🥢', r:'c', c:1, a:1, h:2, tipo:'Madera · Ritmo',
+    t:'Una criatura sencilla, pero muy molesta.', cita:'“¡Tung! ¡Tung!”' },
+  tambor:    { n:'boom boom sahur', e:'🥁', r:'c', c:2, a:2, h:2, tipo:'Tambor · Ritmo',
+    t:'Golpea fuerte y sin descanso.', cita:'“Tung tung tung…”' },
+  desp:      { n:'tic tac sahur', e:'⏰', r:'r', c:2, a:1, h:3, ab:['blindado'], fx:{ morir:'palito' }, tipo:'Reloj · Ritmo',
+    t:'Blindado. Al morir, deja un lil tung tung sahur.', cita:'“¡Es hora del sahur!”' },
+  bate:      { n:'Evil tung tung sahur', e:'🏏', r:'r', c:3, a:3, h:3, ab:['atraviesa'], tipo:'Madera · Arma',
+    t:'Atraviesa: si destruye a la criatura de enfrente, el daño sobrante golpea al héroe.', cita:'“Un buen bate resuelve cualquier discusión.”' },
+  nocturno:  { n:'tung tung sahur.exe', e:'🌙', r:'e', c:4, a:3, h:4, ab:['letal'], fx:{ jugar:'danoFrente' }, tipo:'Sahur · Noche',
+    t:'Letal. Al jugarlo, hace 3 de daño a la criatura de enfrente.', cita:'“Nadie duerme cuando él llama.”' },
+  tungtung:  { n:'¡Tung Tung Tung Sahur!', e:'🪵', r:'l', c:6, a:5, h:6, ab:['doble','letal'], fx:{ jugar:'palito' }, tipo:'Sahur · Leyenda',
+    t:'Ataque extra y Letal. Al jugarlo, invoca un lil tung tung sahur.', cita:'“¡TUNG TUNG TUNG SAHUR!”' }
 };
+const ENEMIGAS = ['palito','tambor','desp','bate','nocturno','tungtung'];
 const MANO_INICIAL = ['mostacero','guardia','cocinero','maestro'];
 const MAZO_J = ['mostacero','mostacero','guardia','cura','salpica','salpica','vigia','vigia','cocinero','refuerzo','ocultista','primigenia','supremo'];
 const MAZO_E = ['palito','palito','palito','tambor','tambor','tambor','desp','desp','bate','bate','nocturno','tungtung'];
@@ -238,24 +291,27 @@ function cartaHTML(k, extra = '', vivo = null) {
   let stats = '';
   if (!c.s) {
     const a = vivo ? vivo.a : c.a, h = vivo ? vivo.h : c.h;
-    stats = `<span class="fz ${a > c.a ? 'sube' : ''}">${a}</span><span class="vd ${h < c.h ? 'baja' : h > c.h ? 'sube' : ''}">${h}</span>`;
+    stats = `<div class="statsb"><span class="sf ${a > c.a ? 'sube' : ''}">${a}</span><span class="sv ${h < c.h ? 'baja' : h > c.h ? 'sube' : ''}"><i>♥</i><b>${h}</b></span></div>`;
   }
   const txt = vivo ? '' : `<div class="rar">★ ${RAREZA[c.r]}</div><div class="t">${c.t || ''}</div>`;
   return `<div class="carta r-${c.r} ${extra}"><span class="coste">${c.c}</span><span class="gema"></span>` +
-         `<div class="art"><span>${c.e}</span><img src="/cartas/${k}.png" alt="" onerror="this.remove()"></div>` +
-         `<div class="nombre">${ab} ${c.n}</div>${txt}${stats}</div>`;
+         `<div class="pc"><div class="retrato"><span>${c.e}</span><img src="/cartas/${k}.png" alt="" onerror="this.remove()"></div>${stats}</div>` +
+         `<div class="nombre">${ab} ${c.n}</div>${txt}</div>`;
 }
 
-// Ventana con las habilidades y la rareza de una carta
+// Ficha de la carta (estilo PvZ Heroes): retrato, coste, fuerza/vida, descripción, cinta de rareza y frase
 function detalle(k, vivo = null) {
-  const c = CARTAS[k];
+  const c = CARTAS[k], enemigo = ENEMIGAS.includes(k);
+  const a = vivo ? vivo.a : c.a, h = vivo ? vivo.h : c.h;
+  const stats = c.s ? '' : `<div class="statsb"><span class="sf">${a}</span><span class="sv"><i>♥</i><b>${h}</b></span></div>`;
   const kws = (c.ab || []).map(x => `<li>${ICONO[x]} <b>${KW[x][0]}:</b> ${KW[x][1]}</li>`).join('');
-  const stats = c.s ? '<p>Hechizo (se usa al pulsarlo).</p>'
-    : `<p>Fuerza <b>${vivo ? vivo.a : c.a}</b> · Vida <b>${vivo ? vivo.h : c.h}</b>${vivo ? ` <small>(base ${c.a}/${c.h})</small>` : ''}</p>`;
   $('#detalleCont').innerHTML =
-    `<div class="gde">${cartaHTML(k, '', vivo || { a:c.a, h:c.h })}</div><div class="dtxt"><h3>${c.n}</h3>` +
-    `<p class="rc r-${c.r}">★ ${RAREZA[c.r]} · Coste ${c.c}</p><p><small>${RAR_DESC[c.r]}</small></p>${stats}` +
-    (kws ? `<ul>${kws}</ul>` : '') + (c.t ? `<p>${c.t}</p>` : '<p>Sin habilidades especiales.</p>') + '<p><small>(Pulsa para cerrar)</small></p></div>';
+    `<div class="det r-${c.r}${enemigo ? ' enemigo' : ''}"><div class="dpc"><span class="coste">${c.c}</span><span class="gema"></span>` +
+    `<div class="retrato"><span>${c.e}</span><img src="/cartas/${k}.png" alt="" onerror="this.remove()"></div>${stats}</div>` +
+    `<div class="dnombre">${c.n}</div><div class="dtipo">— ${c.tipo} —</div>` +
+    `<div class="ddesc">${c.t || 'Sin habilidades especiales.'}</div>${kws ? `<ul class="dkw">${kws}</ul>` : ''}` +
+    `<div class="dcinta">${enemigo ? 'SAHUR' : 'XXESPASMOSXX'} · ${RAREZA[c.r].toUpperCase()}</div>` +
+    `<div class="dcita">${c.cita || ''}</div><div class="dcierra">${RAR_DESC[c.r]} · pulsa para cerrar</div></div>`;
   $('#detalle').style.display = 'flex';
 }
 $('#detalle').onclick = () => { $('#detalle').style.display = 'none'; };
